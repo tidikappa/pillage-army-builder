@@ -14,6 +14,8 @@ import {
   DOG_HANDLER_BONUS_PER_MODEL,
   isCommandUnit,
 } from "../../data/gameData";
+import { formatLegendProfile, isLegendsFaction, legendShortName, LEGEND_CHIEF_ID } from "../../data/legends";
+import { LegendsIntro, LegendsSeparator, LegendsToggle, useLegendsTheme } from "./LegendsSupplement";
 import { getUnitDisplayIcon, getUnitDisplayName } from "./unitNaming";
 import { validateArmy } from "./validation";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "../ui/select";
@@ -167,6 +169,28 @@ export function ArmyBuilder() {
   };
 
   const selectedFaction = factions.find(f => f.id === selectedFactionId);
+
+  // Supplément non officiel « Mondes de Légendes » : suit la faction choisie
+  // (liste chargée, brouillon restauré), sinon le dernier choix du joueur.
+  const [legendsMode, setLegendsMode] = React.useState(false);
+  const isLegends = selectedFaction ? isLegendsFaction(selectedFaction) : legendsMode;
+  React.useEffect(() => {
+    if (selectedFaction) setLegendsMode(isLegendsFaction(selectedFaction));
+  }, [selectedFaction]);
+  useLegendsTheme(isLegends);
+  const accentColor = isLegends ? "#82202c" : "#cc6512";
+
+  const factionLabel = (f: Faction) => {
+    const name = tData("factions", f.id, f.name);
+    return isLegends ? legendShortName(name) : name;
+  };
+
+  const switchLegends = (on: boolean) => {
+    if (army.length > 0 && !confirm(t("legendsConfirmSwitch"))) return;
+    setArmy([]);
+    setSelectedFactionId("");
+    setLegendsMode(on);
+  };
 
   const hasDogHandler = armyHasDogHandlerTalent(army);
 
@@ -444,7 +468,8 @@ export function ArmyBuilder() {
     const willBeCommand =
       unitTypeId === "warlord" ||
       equipmentIds.includes("spec_banner") ||
-      equipmentIds.includes("spec_horn");
+      equipmentIds.includes("spec_horn") ||
+      equipmentIds.includes(LEGEND_CHIEF_ID);
 
     setArmy(army.map(u => u.instanceId === instanceId ? {
       ...u,
@@ -606,7 +631,7 @@ export function ArmyBuilder() {
     const element = React.createElement(Icon, {
       width: 48,
       height: 48,
-      stroke: "#cc6512",
+      stroke: accentColor,
       strokeWidth: 2,
       fill: "none",
       strokeLinecap: "round",
@@ -617,7 +642,7 @@ export function ArmyBuilder() {
       svgString = svgString.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     }
     // Replace currentColor (used by Lucide + custom icons) with the orange tint
-    svgString = svgString.replace(/currentColor/g, "#cc6512");
+    svgString = svgString.replace(/currentColor/g, accentColor);
     return svgToPng(svgString, 96);
   };
 
@@ -680,6 +705,7 @@ export function ArmyBuilder() {
         const talent = getCategoryString("talent");
 
         const descriptionParts: string[] = [];
+        if (unitType.profile) descriptionParts.push(formatLegendProfile(unitType.profile, language));
         if (protection) descriptionParts.push(`${t("protectionLabel")}: ${protection}`);
         if (melee) descriptionParts.push(`${t("meleeLabel")}: ${melee}`);
         if (ranged) descriptionParts.push(`${t("rangedLabel")}: ${ranged}`);
@@ -741,6 +767,12 @@ export function ArmyBuilder() {
       doc.setFontSize(12);
       const factionName = tData("factions", selectedFaction.id, selectedFaction.name);
       doc.text(`Faction: ${factionName}`, 14, currentY);
+      if (isLegends) {
+        currentY += 6;
+        doc.setTextColor(130, 32, 44);
+        doc.text(t("legendsPdfNote"), 14, currentY);
+        doc.setTextColor(0, 0, 0);
+      }
 
       currentY += 6;
       doc.text(`${t("spent")}: ${opts.points} / ${budget} po`, 14, currentY);
@@ -803,7 +835,7 @@ export function ArmyBuilder() {
         head: [["", t("pdfUnit"), t("pdfEquipment"), t("pdfCost")]],
         body: buildTableData(opts.list, opts.dogHandler, opts.markHidden),
         theme: "striped",
-        headStyles: { fillColor: [180, 83, 9] },
+        headStyles: { fillColor: isLegends ? [130, 32, 44] : [180, 83, 9] },
         columnStyles: {
           0: { cellWidth: 14, halign: "center" },
           1: { cellWidth: 50 },
@@ -1012,6 +1044,7 @@ export function ArmyBuilder() {
       )}
 
       {/* Intro (the logo + WIP badge live in the global header) */}
+      {isLegends ? <LegendsIntro /> : (
       <div className="flex flex-col items-center justify-center py-2 text-center space-y-2">
           <h2 className="text-5xl font-bold text-[#232221] font-['UnifrakturCook'] mb-2 drop-shadow-sm">
               {t('appTitle')}
@@ -1020,6 +1053,7 @@ export function ArmyBuilder() {
               {t('appSubtitle')}
           </p>
       </div>
+      )}
       
       {/* Header / Configuration Cards */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -1045,13 +1079,13 @@ export function ArmyBuilder() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold uppercase tracking-widest text-stone-500 pl-1">{t('factionLabel')}</label>
+              <label className="text-xs font-bold uppercase tracking-widest text-stone-500 pl-1">{t(isLegends ? 'legendsPeople' : 'factionLabel')}</label>
               <Select value={selectedFactionId} onValueChange={handleFactionChange}>
                 <SelectTrigger className="h-12 rounded-none bg-black/40 border-white/10 text-stone-200 focus:ring-[#cc6512]/50 focus:border-[#cc6512]/50 px-5 text-base font-medium transition-[background,border-color] duration-180 ease-out hover:bg-black/60">
-                  <SelectValue placeholder={t('factionPlaceholder')} />
+                  <SelectValue placeholder={t(isLegends ? 'legendsPeoplePlaceholder' : 'factionPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent className="bg-[#1c1917]/95 backdrop-blur-xl border-[#cc6512]/30 text-stone-200 rounded-none shadow-2xl">
-                  {(["base", "orient", "finis_imperii"] as Supplement[]).map((supp) => {
+                  {(isLegends ? ["legendes"] as Supplement[] : ["base", "orient", "finis_imperii"] as Supplement[]).map((supp) => {
                     const group = factions.filter(f => (f.supplement ?? 'base') === supp);
                     if (group.length === 0) return null;
                     return (
@@ -1061,7 +1095,7 @@ export function ArmyBuilder() {
                         </SelectLabel>
                         {group.map(f => (
                           <SelectItem key={f.id} value={f.id} className="focus:bg-[#cc6512]/30 focus:text-[#cc6512]-100 cursor-pointer py-3 font-serif">
-                            {tData('factions', f.id, f.name)}
+                            {factionLabel(f)}
                           </SelectItem>
                         ))}
                       </SelectGroup>
@@ -1069,6 +1103,7 @@ export function ArmyBuilder() {
                   })}
                 </SelectContent>
               </Select>
+              <LegendsToggle active={isLegends} onSwitch={switchLegends} />
             </div>
 
             <div className="space-y-5 pt-2">
@@ -1227,7 +1262,7 @@ export function ArmyBuilder() {
              const currentTab = showTalentsTab ? bonusTab : "faction";
              return (
              <>
-               <div className="relative drop-shadow-[0_4px_25px_rgba(15,95,94,0.25)]">
+               <div className="faction-bonus-banner relative drop-shadow-[0_4px_25px_rgba(15,95,94,0.25)]">
                  {/* Top torn edge */}
                  <img
                    src={bannerTop}
@@ -1375,7 +1410,9 @@ export function ArmyBuilder() {
                  />
                </div>
                <div className="flex justify-center py-6">
+                 {isLegends ? <LegendsSeparator /> : (
                  <img src={spearSeparator} alt="Separator" className="w-full max-w-2xl opacity-80" />
+                 )}
                </div>
              </>
              );
@@ -1403,7 +1440,7 @@ export function ArmyBuilder() {
           {/* Toolbar */}
           <div className="flex items-center justify-between pt-2 border-b border-white/5 pb-4">
             <h2 className="text-3xl font-bold font-['UnifrakturCook'] tracking-tight text-[#232221]">
-              {t('yourArmy')} <span className="text-[#cc6512] text-2xl ml-1 opacity-90">/ {tData('factions', selectedFaction.id, selectedFaction.name)}</span>
+              {t('yourArmy')} <span className="legends-on-light"><span className="text-[#cc6512] text-2xl ml-1 opacity-90">/ {factionLabel(selectedFaction)}</span></span>
             </h2>
             <div className="flex gap-3 flex-wrap">
               <Button

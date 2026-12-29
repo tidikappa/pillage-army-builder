@@ -52,6 +52,19 @@ d'équipement par rôle + bonus de talents), pas dans gameData.
 25% de tireurs, quotas de rôles, etc.). Piège métier : la **hasta** est une arme de
 corps-à-corps mais compte comme arme de tir dans le plafond → voir `countsAsRanged`.
 
+### Supplément non officiel « Mondes de Légendes » (temporaire)
+Créé par Noodle (PDF V1.0), à retirer à la sortie de la version officielle. Activé par un
+lien discret sous le choix de faction. Isolé dans : `data/legends.ts` (peuples, héros,
+créatures, coûts, validation, textes FR/EN), `data/legends.test.ts`,
+`components/pillages/LegendsSupplement.tsx`, `styles/legends.css`, `assets/legends/`.
+Ids de faction préfixés `leg_`, `supplement: "legendes"`.
+- **Le masquer** (listes déjà enregistrées encore lisibles) : `LEGENDS_ENABLED = false` dans `legends.ts`.
+- **Le supprimer** : effacer ces fichiers, puis retirer tout ce que trouve
+  `grep -rniE "legend|leg_|legendes" src api vite.config.ts` (imports et appels de quelques
+  lignes, entrées `leg_*` de `api/og-list`, police Uncial Antiqua dans `index.css`,
+  `globIgnores` dans `vite.config.ts`), et `npm run typecheck` signale les oublis. Les listes
+  `leg_*` déjà enregistrées dans Supabase ne seront alors plus affichables correctement.
+
 ### i18n (deux systèmes distincts)
 `TranslationContext` expose `t(key)` et `tData(type, id, defaultVal)`. Le FR est la
 langue **source** (texte en dur dans le code / gameData) ; l'EN est une surcouche de

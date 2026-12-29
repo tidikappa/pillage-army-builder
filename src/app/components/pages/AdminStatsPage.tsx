@@ -8,6 +8,7 @@ import {
   getEffectiveFaction,
   Equipment,
 } from "../../data/gameData";
+import { isLegendsFaction } from "../../data/legends";
 import { useTranslation } from "../pillages/TranslationContext";
 import { Card } from "../ui/card";
 import {
@@ -235,7 +236,8 @@ export function AdminStatsPage() {
     const talentCounts = new Map<string, { count: number; label: string; factionId: string }>();
     publicArmies.forEach((a) => {
       const main = factions.find((f) => f.id === a.faction_id);
-      if (!main) return;
+      // Le supplément non officiel ne doit pas fausser les tops du jeu de base.
+      if (!main || isLegendsFaction(main)) return;
       (a.units as ArmyUnit[]).forEach((u) => {
         const effective = getEffectiveFaction(u, main);
         const qty = u.quantity || 1;

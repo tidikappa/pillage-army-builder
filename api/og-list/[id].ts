@@ -37,6 +37,14 @@ const FACTION_NAMES: Record<string, string> = {
   britto_romans: "Britto-Romains",
   picts: "Pictes",
   huns: "Huns",
+  // Supplément non officiel et temporaire (voir src/app/data/legends.ts).
+  leg_elves: "Elfes (Mondes de Légendes)",
+  leg_men: "Hommes (Mondes de Légendes)",
+  leg_dwarves: "Nains (Mondes de Légendes)",
+  leg_orcs: "Orques (Mondes de Légendes)",
+  leg_goblins: "Gobelins (Mondes de Légendes)",
+  leg_halflings: "Halfelins (Mondes de Légendes)",
+  leg_tanarukks: "Tanarukks (Mondes de Légendes)",
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

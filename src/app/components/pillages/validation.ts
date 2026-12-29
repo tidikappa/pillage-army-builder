@@ -7,6 +7,7 @@ import {
   unitCarriesWarDogs,
   DOG_HANDLER_BONUS_PER_MODEL,
 } from "../../data/gameData";
+import { isLegendChief, isLegendsFaction, validateLegendsArmy } from "../../data/legends";
 
 type Translator = (key: string) => string;
 
@@ -61,7 +62,7 @@ export function validateArmy(army: ArmyUnit[], faction: Faction, t: Translator):
     const qty = unit.quantity || 1;
     totalModels += qty;
 
-    if (unit.unitTypeId === "warlord") {
+    if (unit.unitTypeId === "warlord" || isLegendChief(unit)) {
       warlordCount += qty;
       if (unit.sourceFactionId && unit.sourceFactionId !== faction.id) {
         mercenaryWarlord = true;
@@ -106,7 +107,7 @@ export function validateArmy(army: ArmyUnit[], faction: Faction, t: Translator):
 
   // Saxons have the "Sans roi" rule: a warlord is not required.
   if (army.length > 0 && warlordCount === 0 && faction.id !== "saxons") {
-    errors.push(t("err_noWarlord"));
+    errors.push(t(isLegendsFaction(faction) ? "err_legendsNoChief" : "err_noWarlord"));
   }
   const allowedWarlords = 1 + Math.floor(warriorCount / 20);
   if (warlordCount > allowedWarlords) {
@@ -165,6 +166,8 @@ export function validateArmy(army: ArmyUnit[], faction: Faction, t: Translator):
       );
     }
   }
+
+  if (isLegendsFaction(faction)) errors.push(...validateLegendsArmy(army, t));
 
   if (faction.id === "byzantines") {
     if (mercenaryWarlord) errors.push(t("err_byzantineWarlord"));

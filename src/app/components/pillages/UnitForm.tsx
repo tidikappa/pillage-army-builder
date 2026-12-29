@@ -19,6 +19,7 @@ import {
   getFoederatiAllyId,
   getFoederatiAllyCandidates,
 } from "../../data/gameData";
+import { formatLegendProfile, isLegendExtra, isLegendsFaction } from "../../data/legends";
 
 /**
  * Resolves cross-rule equipment conflicts. The user's most recent action
@@ -45,11 +46,12 @@ function resolveEquipmentConflicts(
   const rangedEquip = ctxFaction.availableEquipment.filter((e) => e.type === "ranged");
   const meleeEquip = ctxFaction.availableEquipment.filter((e) => e.type === "melee");
   const noneProtection = protectionEquip.find((e) => e.name === "Sans protection");
-  const noneRanged = rangedEquip.find((e) => e.name === "Aucune");
+  const isNoneRanged = (e: Equipment) => e.name === "Aucune" || e.id === "ran_none";
+  const noneRanged = rangedEquip.find(isNoneRanged);
 
   const isRealRanged = (id: string) => {
     const item = rangedEquip.find((e) => e.id === id);
-    return item !== undefined && item.name !== "Aucune";
+    return item !== undefined && !isNoneRanged(item);
   };
   const isArmorOrShield = (id: string) => {
     const item = protectionEquip.find((e) => e.id === id);
@@ -174,6 +176,7 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
   const [selectedEquipment, setSelectedEquipment] = React.useState<string[]>([]);
   const [quantity, setQuantity] = React.useState(1);
   const [rosterOpen, setRosterOpen] = React.useState(false);
+  const [legendExtrasOpen, setLegendExtrasOpen] = React.useState(false);
   const [internalIsOpen, setInternalIsOpen] = React.useState(false);
   // When set, the user has chosen a mercenary from this other faction.
   const [mercFactionId, setMercFactionId] = React.useState<string | null>(null);
@@ -233,7 +236,7 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
   const mercenaries = React.useMemo(() => {
     if (faction.id !== "byzantines") return [];
     return allFactions
-      .filter((f) => f.id !== "byzantines")
+      .filter((f) => f.id !== "byzantines" && !isLegendsFaction(f))
       .flatMap((f) =>
         f.units
           .filter((u) => u.id !== "warlord")
@@ -614,6 +617,44 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
     }
   };
 
+  // Le supplément « Mondes de Légendes » range créatures et profils d'exemple à part.
+  const mainUnits = faction.units.filter((u) => !isLegendExtra(u.id));
+  const extraUnits = faction.units.filter((u) => isLegendExtra(u.id));
+  const showExtraUnits = legendExtrasOpen || isLegendExtra(selectedUnitId);
+
+  const renderUnitTile = (unit: Faction["units"][number]) => {
+    const Icon = unit.icon;
+    const isSelected = selectedUnitId === unit.id && !mercFactionId;
+    const unitName = tData('roles', unit.id, unit.name);
+    return (
+        <button
+        key={unit.id}
+        onClick={() => handleUnitToggle(unit.id)}
+        type="button"
+        className={`
+            group relative cursor-pointer rounded-none border p-5 flex flex-col items-center gap-3 transition-[border-color,background,transform] duration-180 ease-out focus:outline-none
+            ${isSelected 
+            ? "border-[#cc6512]/50 bg-[#cc6512]/10 shadow-[0_0_20px_rgba(204,101,18,0.15)] scale-[1.02]" 
+            : "border-white/5 hover:border-[#cc6512]/20 bg-[#1c1917]/60 hover:bg-[#2c2525]/60"}
+        `}
+        >
+        <div className={`p-3 rounded-none transition-[background,box-shadow] duration-220 ease-out ${isSelected ? 'bg-[#cc6512]/20 shadow-inner' : 'bg-black/20 group-hover:bg-black/30'}`}>
+            <Icon className={`w-8 h-8 transition-colors duration-180 ease-out ${isSelected ? 'text-[#cc6512] drop-shadow-[0_0_8px_rgba(204,101,18,0.5)]' : 'text-stone-500 group-hover:text-stone-300'}`} />
+        </div>
+        <span className={`font-serif font-bold text-sm uppercase tracking-wider text-center transition-colors ${isSelected ? 'text-[#cc6512]' : 'text-stone-400 group-hover:text-stone-200'}`}>{unitName}</span>
+        {unit.profile && (
+          <span className="text-[11px] leading-snug text-center text-stone-400">{formatLegendProfile(unit.profile, language)}</span>
+        )}
+        <div className={`mt-auto text-xs font-bold px-2 py-0.5 rounded-none ${isSelected ? 'bg-[#cc6512]/20 text-[#cc6512] border border-[#cc6512]/20' : 'text-stone-600 bg-black/20'}`}>
+            {unit.baseCost} PTS
+        </div>
+
+        {/* Active Indicator */}
+        {isSelected && <div className="absolute inset-0 rounded-none border-2 border-[#cc6512]/20 pointer-events-none" />}
+        </button>
+    );
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       {!editMode && (
@@ -705,36 +746,27 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
                 <div className="space-y-4">
                 <Label className="text-xs font-bold uppercase tracking-[0.15em] text-stone-500 pl-1">{t('unitType')}</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {faction.units.map((unit) => {
-                    const Icon = unit.icon;
-                    const isSelected = selectedUnitId === unit.id && !mercFactionId;
-                    const unitName = tData('roles', unit.id, unit.name);
-                    return (
-                        <button
-                        key={unit.id}
-                        onClick={() => handleUnitToggle(unit.id)}
-                        type="button"
-                        className={`
-                            group relative cursor-pointer rounded-none border p-5 flex flex-col items-center gap-3 transition-[border-color,background,transform] duration-180 ease-out focus:outline-none
-                            ${isSelected 
-                            ? "border-[#cc6512]/50 bg-[#cc6512]/10 shadow-[0_0_20px_rgba(204,101,18,0.15)] scale-[1.02]" 
-                            : "border-white/5 hover:border-[#cc6512]/20 bg-[#1c1917]/60 hover:bg-[#2c2525]/60"}
-                        `}
-                        >
-                        <div className={`p-3 rounded-none transition-[background,box-shadow] duration-220 ease-out ${isSelected ? 'bg-[#cc6512]/20 shadow-inner' : 'bg-black/20 group-hover:bg-black/30'}`}>
-                            <Icon className={`w-8 h-8 transition-colors duration-180 ease-out ${isSelected ? 'text-[#cc6512] drop-shadow-[0_0_8px_rgba(204,101,18,0.5)]' : 'text-stone-500 group-hover:text-stone-300'}`} />
-                        </div>
-                        <span className={`font-serif font-bold text-sm uppercase tracking-wider text-center transition-colors ${isSelected ? 'text-[#cc6512]' : 'text-stone-400 group-hover:text-stone-200'}`}>{unitName}</span>
-                        <div className={`mt-auto text-xs font-bold px-2 py-0.5 rounded-none ${isSelected ? 'bg-[#cc6512]/20 text-[#cc6512] border border-[#cc6512]/20' : 'text-stone-600 bg-black/20'}`}>
-                            {unit.baseCost} PTS
-                        </div>
-                        
-                        {/* Active Indicator */}
-                        {isSelected && <div className="absolute inset-0 rounded-none border-2 border-[#cc6512]/20 pointer-events-none" />}
-                        </button>
-                    );
-                    })}
+                    {mainUnits.map(renderUnitTile)}
                 </div>
+                {extraUnits.length > 0 && (
+                    <div className="border border-white/5 bg-black/20">
+                        <button
+                          type="button"
+                          onClick={() => setLegendExtrasOpen(!showExtraUnits)}
+                          aria-expanded={showExtraUnits}
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-stone-400 hover:text-stone-200 transition-colors"
+                        >
+                          <span className="text-xs">
+                            <span className="font-bold uppercase tracking-[0.15em]">{t('legendsExtras')}</span>
+                            <span className="block mt-0.5 text-stone-500">{t('legendsExtrasHint')}</span>
+                          </span>
+                          <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${showExtraUnits ? 'rotate-180' : ''}`} />
+                        </button>
+                        {showExtraUnits && (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 pt-1">{extraUnits.map(renderUnitTile)}</div>
+                        )}
+                    </div>
+                )}
                 </div>
 
                 {foederatiAllies.length > 0 && (
@@ -833,7 +865,12 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
                 <div ref={optionsRef} className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
                     <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                     
-                    {['protection', 'melee', 'ranged'].map((type) => (
+                    {['protection', 'melee', 'ranged']
+                    // Créatures du supplément : pas de rubrique vide.
+                    .filter((type) => !selectedUnit.profile || effectiveFaction.availableEquipment.some(
+                      (e) => e.type === type && e.costs[selectedUnit.id as UnitRole] !== null
+                    ))
+                    .map((type) => (
                     <div key={type} className="space-y-4">
                         <div className="flex items-center gap-2 text-stone-400 pb-1">
                         {type === 'protection' && <Shield className="w-4 h-4 text-[#cc6512]" />}
@@ -998,7 +1035,7 @@ export function UnitForm({ faction, onAddUnit, currentPoints, maxPoints, isOpen:
                     </div>
                     </div>
 
-                    {selectedUnit.id === 'warlord' && (
+                    {selectedUnit.id === 'warlord' && !isLegendsFaction(effectiveFaction) && (
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 text-purple-400 pb-1">
                         <Sparkles className="w-4 h-4" />

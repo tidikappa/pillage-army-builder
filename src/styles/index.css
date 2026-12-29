@@ -1,9 +1,12 @@
+/* Police du supplément « Mondes de Légendes » (legends.css) */
+@import url('https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Aref+Ruqaa:wght@400;700&display=swap');
 @import 'tailwindcss' source(none);
 @source '../../**/*.{js,ts,jsx,tsx}';
 @import 'tw-animate-css';
 @import './default_theme.css';
 @import './globals.css';
+@import './legends.css';
 
 @theme {
   --font-serif: "Aref Ruqaa", "Georgia", ui-serif, serif;

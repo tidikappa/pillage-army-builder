@@ -67,6 +67,8 @@ export default defineConfig({
       workbox: {
         // Cache for offline-ish usage (still needs Supabase online for armies).
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,avif,webp}'],
+        // Supplément temporaire « Mondes de Légendes » : images chargées à la demande.
+        globIgnores: ['**/legends-*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

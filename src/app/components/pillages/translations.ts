@@ -1,10 +1,12 @@
 import { Faction, UnitRole } from "../../data/gameData";
+import { legendsDataEn, legendsUi } from "../../data/legends";
 
 export type Language = 'fr' | 'en';
 
 export const translations: Record<Language, any> = {
   fr: {
     ui: {
+      ...legendsUi.fr,
       // Navigation
       navBuilder: "Builder",
       navGallery: "Galerie",
@@ -306,6 +308,7 @@ export const translations: Record<Language, any> = {
   },
   en: {
     ui: {
+      ...legendsUi.en,
       // Navigation
       navBuilder: "Builder",
       navGallery: "Gallery",
@@ -604,6 +607,7 @@ export const translations: Record<Language, any> = {
     // We will populate this with the English translations for data
     data: {
       factions: {
+        ...legendsDataEn.factions,
         generic: "Generic",
         irish: "Irish / Scots / Picts",
         bretons: "Bretons",
@@ -624,6 +628,7 @@ export const translations: Record<Language, any> = {
         picts: "Picts"
       },
       factionRules: {
+        ...legendsDataEn.factionRules,
         "Ne sont pas affectés par les effets de vent violent": "Unaffected by strong wind effects",
         "N'ont pas accès à la règle mur de boucliers": "Do not have access to the Shield Wall rule",
         "Les arbalètes ne sont disponibles que pour les Pictes": "Crossbows are only available to Picts",
@@ -689,6 +694,7 @@ export const translations: Record<Language, any> = {
         "Archers montés : les cavaliers huns peuvent être équipés d'arcs composites ou de frondes. Leur utilisation pose les mêmes contraintes pour les cavaliers que pour l'infanterie (voir p.45 du livre de règles).": "Mounted archers: Hun cavalry can be equipped with composite bows or slings. Their use follows the same constraints for cavalry as for infantry (see p.45 of the rulebook)."
       },
       roles: {
+        ...legendsDataEn.roles,
         warrior: "Warrior",
         warlord: "Warlord",
         berserker: "Berserker",
@@ -701,6 +707,7 @@ export const translations: Record<Language, any> = {
         "Kataphraktoi": "Kataphraktoi"
       },
       equipment: {
+        ...legendsDataEn.equipment,
         // Protection
         prot_none: "No protection",
         prot_armor: "Armour",

@@ -13,6 +13,7 @@ const AdminStatsPage = React.lazy(() => import("./components/pages/AdminStatsPag
 const PublicArmyPage = React.lazy(() => import("./components/pages/PublicArmyPage").then(m => ({ default: m.PublicArmyPage })));
 const ComparePage = React.lazy(() => import("./components/pages/ComparePage").then(m => ({ default: m.ComparePage })));
 import { Toaster } from "./components/ui/sonner";
+import { LegendsLogo, useLegendsActive } from "./components/pillages/LegendsSupplement";
 import { TranslationProvider, useTranslation } from "./components/pillages/TranslationContext";
 import { AuthProvider, useAuth } from "./lib/AuthContext";
 import { usePageViewTracking } from "./lib/usePageViewTracking";
@@ -150,6 +151,7 @@ function SecondaryNavItems({ onItemClick, variant = "light" }: { onItemClick?: (
 function SiteHeader() {
   const [open, setOpen] = React.useState(false);
   const location = useLocation();
+  const legendsActive = useLegendsActive();
 
   React.useEffect(() => {
     setOpen(false);
@@ -169,11 +171,13 @@ function SiteHeader() {
         <div className="flex flex-col items-center text-center">
           <div className="relative inline-block">
             <Link to="/" aria-label="Accueil" className="block">
+              {legendsActive ? <LegendsLogo /> : (
               <img
                 src={logoImage}
                 alt="Pillage Logo"
                 className="w-32 h-32 sm:w-44 sm:h-44 object-contain drop-shadow-lg"
               />
+              )}
             </Link>
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 inline-block bg-[#cc6512]/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 border border-[#cc6512]/30 shadow-[0_0_10px_rgba(204,101,18,0.5)] whitespace-nowrap">
               Work in progress
@@ -234,7 +238,7 @@ function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen text-stone-200 font-sans relative selection:bg-orange-500/30 selection:text-orange-100 overflow-x-hidden flex flex-col">
       <div className="fixed inset-0 z-0 bg-[#141210]">
         <div
-          className="absolute inset-0 bg-no-repeat bg-cover bg-center"
+          className="site-background absolute inset-0 bg-no-repeat bg-cover bg-center"
           style={{ backgroundImage: `url(${bgImage})` }}
         />
       </div>
@@ -243,7 +247,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
       <main className="relative z-10 container mx-auto pb-10 px-4 flex-1">{children}</main>
 
-      <footer className="relative z-10 bg-[#232221] py-6 mt-20">
+      <footer className="site-footer relative z-10 bg-[#232221] py-6 mt-20">
         <div className="absolute top-0 left-0 w-full -translate-y-[99%] leading-none pointer-events-none">
           <img src={footerBorder} alt="" className="w-full h-auto object-cover opacity-100" />
         </div>

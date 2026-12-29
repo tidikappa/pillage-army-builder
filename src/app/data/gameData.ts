@@ -1,5 +1,6 @@
 import React from "react";
 import { Shield, Sword, Crosshair, Zap, Skull, User, Heart, Crown, Activity, Flag, Megaphone, PawPrint, TreeDeciduous, Wind, Wine, Target, Cross, FlaskConical, Timer, Eye, Flame, UserPlus } from "lucide-react";
+import { legendsFactions, LEGEND_CHIEF_ID, type LegendProfile, type LegendRole } from "./legends";
 
 // Custom chariot icon : a two-wheeled cart with a draught pole. Built like the
 // other bespoke icons so its glyph fills the 24×24 box as much as the Lucide
@@ -31,7 +32,7 @@ export const ChariotIcon = ({ className = "", ...props }: React.SVGProps<SVGSVGE
 
 export type EquipmentType = 'protection' | 'melee' | 'ranged' | 'special' | 'talent';
 
-export type UnitRole = 'warrior' | 'warlord' | 'berserker' | 'huscarl' | 'healer' | 'chariot';
+export type UnitRole = 'warrior' | 'warlord' | 'berserker' | 'huscarl' | 'healer' | 'chariot' | LegendRole;
 
 export const UNIT_ROLES: UnitRole[] = ['warrior', 'warlord', 'berserker', 'huscarl', 'healer', 'chariot'];
 
@@ -42,6 +43,7 @@ export interface UnitCosts {
   huscarl: number | null;
   healer: number | null;
   chariot: number | null;
+  [role: LegendRole]: number | null;
 }
 
 export interface Equipment {
@@ -60,19 +62,20 @@ export interface UnitType {
   icon?: any;
 }
 
-export type Supplement = "base" | "orient" | "finis_imperii";
+export type Supplement = "base" | "orient" | "finis_imperii" | "legendes";
 
 export const SUPPLEMENT_LABELS: Record<Supplement, string> = {
   base: "Pillage (base)",
   orient: "L'Orient",
   finis_imperii: "Finis Imperii",
+  legendes: "Mondes de Légendes (non officiel)",
 };
 
 export interface Faction {
   id: string;
   name: string;
   description?: string;
-  units: { id: UnitRole; name: string; baseCost: number; icon: any }[];
+  units: { id: UnitRole; name: string; baseCost: number; icon: any; profile?: LegendProfile }[];
   availableEquipment: Equipment[];
   specialRules: string[];
   supplement?: Supplement;
@@ -1023,7 +1026,8 @@ export const factions: Faction[] = [
       "Lasso : tous les cavaliers huns sont équipés d'un lasso. Le lasso ne peut être utilisé que par une figurine montée. Sur un 6 au jet pour toucher au corps à corps, le lasso annule l'attaque adverse. Astuce : résoudre l'attaque du cavalier hun en premier pour déterminer si l'attaque adverse est annulée.",
       "Archers montés : les cavaliers huns peuvent être équipés d'arcs composites ou de frondes. Leur utilisation pose les mêmes contraintes pour les cavaliers que pour l'infanterie (voir p.45 du livre de règles)."
     ]
-  }
+  },
+  ...legendsFactions,
 ];
 
 export interface ArmyUnit {
@@ -1134,6 +1138,7 @@ export function isCommandUnit(unit: ArmyUnit): boolean {
   return (
     unit.unitTypeId === 'warlord' ||
     unit.equipment.includes(BANNER_EQUIPMENT_ID) ||
-    unit.equipment.includes(HORN_EQUIPMENT_ID)
+    unit.equipment.includes(HORN_EQUIPMENT_ID) ||
+    unit.equipment.includes(LEGEND_CHIEF_ID)
   );
 }

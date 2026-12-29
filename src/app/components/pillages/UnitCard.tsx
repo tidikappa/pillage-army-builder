@@ -13,6 +13,7 @@ import {
   DOG_HANDLER_BONUS_PER_MODEL,
   isCommandUnit,
 } from "../../data/gameData";
+import { formatLegendProfile } from "../../data/legends";
 import { useTranslation } from "./TranslationContext";
 import { UnitForm } from "./UnitForm";
 import { getUnitDisplayName, getUnitDisplayIcon, ICON_REGISTRY } from "./unitNaming";
@@ -372,6 +373,10 @@ export function UnitCard({ unit, faction, onRemove, onUpdateQuantity, onUpdateUn
                       {totalCost} PO
                   </Badge>
               </div>
+
+              {unitType.profile && (
+                <p className="text-xs font-medium text-stone-400">{formatLegendProfile(unitType.profile, language)}</p>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 border-l border-white/5 pl-3">
                 {renderEquipmentList('protection', Shield)}

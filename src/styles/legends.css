@@ -1,0 +1,80 @@
+/* Habillage du supplément NON OFFICIEL et temporaire « Mondes de Légendes ».
+   Actif uniquement quand <html data-legends> est posé par useLegendsTheme().
+   Sa police (Uncial Antiqua) est importée en tête de index.css.
+   Suppression : voir CLAUDE.md. */
+
+[data-legends] {
+  --legends-red: #82202c;
+  --legends-red-dark: #67171f;
+  --legends-tan: #d2b98f;
+}
+
+/* Parchemin, tiré du livret. */
+[data-legends] .site-background {
+  background-color: #e9e2d5;
+  background-image: url('../assets/legends/legends-parchment.jpg') !important;
+}
+
+/* Montagnes au crayon du livret : posées sur le pied de page, derrière son bord
+   déchiré, elles défilent avec lui. Le motif se raccorde et se répète en largeur.
+   L'image fait 258 px de haut : ne pas dépasser ~130 px, sinon elle pixelise en Retina. */
+[data-legends] .site-footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: calc(100% + 0.7vw); /* creux du bord déchiré, qui grandit avec la largeur */
+  left: 0;
+  height: clamp(80px, 9vw, 128px);
+  background: url('../assets/legends/legends-mountains.avif') center bottom / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+/* Titres : écriture onciale, comme les titres de chapitre du livret. */
+[data-legends] [class*="UnifrakturCook"] {
+  font-family: 'Uncial Antiqua', 'UnifrakturCook', serif;
+}
+
+/* Accent orange du site → rouge sombre (aplats) et parchemin (textes sur panneaux sombres). */
+[data-legends] :is(.text-\[\#cc6512\], .text-\[\#cc6512\]\/80) { color: var(--legends-tan); }
+[data-legends] :is(header, .legends-on-light, .bg-white) .text-\[\#cc6512\] { color: var(--legends-red); }
+[data-legends] :is(.bg-\[\#cc6512\], .bg-\[\#cc6512\]\/90) {
+  background-color: var(--legends-red);
+  box-shadow: 0 0 18px rgb(130 32 44 / 0.35);
+}
+[data-legends] .bg-\[\#cc6512\]:hover { background-color: var(--legends-red-dark); }
+[data-legends] :is(.bg-\[\#cc6512\]\/5, .bg-\[\#cc6512\]\/10, .bg-\[\#cc6512\]\/15, .bg-\[\#cc6512\]\/20) {
+  background-color: rgb(130 32 44 / 0.38);
+}
+[data-legends] :is(
+  .border-\[\#cc6512\], .border-\[\#cc6512\]\/20, .border-\[\#cc6512\]\/30, .border-\[\#cc6512\]\/40,
+  .border-\[\#cc6512\]\/50, .border-\[\#cc6512\]\/60
+) { border-color: rgb(210 185 143 / 0.45); }
+[data-legends] [data-state="checked"].data-\[state\=checked\]\:bg-\[\#cc6512\] {
+  background-color: var(--legends-red);
+  border-color: var(--legends-tan);
+}
+[data-legends] .\[\&\>div\]\:from-\[\#cc6512\] > div {
+  background-image: linear-gradient(90deg, var(--legends-red), var(--legends-tan));
+  box-shadow: none;
+}
+
+/* Bandeau des particularités : le sarcelle devient la toile brune du livret.
+   Le filtre des bords déchirés donne exactement la couleur du centre. */
+[data-legends] .faction-bonus-banner > img { filter: sepia(1) brightness(0.56); }
+[data-legends] .faction-bonus-banner > div { background-color: rgb(108 97 75); }
+
+[data-legends] .focus\:bg-\[\#cc6512\]\/30:focus { background-color: rgb(130 32 44 / 0.55); }
+
+[data-legends] [data-slot="dialog-content"] > button:hover { color: var(--legends-tan); }
+
+.legends-badge {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgb(130 32 44 / 0.5);
+  color: #82202c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
